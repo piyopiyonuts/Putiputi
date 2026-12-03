@@ -1,0 +1,1318 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>プチプチ潰し｜30秒タイムアタック</title>
+<meta name="description" content="プチプチを30秒で何個潰せる？コンボを繋いで倍率アップ、金のプチで大ボーナス。音が気持ちいいミニゲーム。" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet" />
+<style>
+button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem;}
+
+:root {
+--bg: #e8f6f3;
+--bg-grad-1: #d9f2ec;
+--bg-grad-2: #eaf7fb;
+--ink: #173a3f;
+--ink-soft: #4a6a6e;
+--panel: #ffffff;
+--panel-line: #cfe6e1;
+--accent: #ff5a3c;
+--accent-dark: #e23e22;
+--teal: #0e9594;
+--gold-1: #ffe98a;
+--gold-2: #ffb52e;
+--gold-ink: #7a4d00;
+--sheet: rgba(255,255,255,.72);
+--sheet-line: rgba(20,90,95,.14);
+--bubble-hi: rgba(255,255,255,.95);
+--danger: #e5322d;
+--shadow: 0 10px 30px rgba(16, 80, 84,.14);
+}
+@media (prefers-color-scheme: dark) {
+:root {
+--bg: #0d1d20;
+--bg-grad-1: #0d2427;
+--bg-grad-2: #0a1a20;
+--ink: #e6f4f2;
+--ink-soft: #9dbcb9;
+--panel: #143034;
+--panel-line: #23484c;
+--accent: #ff6a4d;
+--accent-dark: #ff5a3c;
+--teal: #2bb3b1;
+--sheet: rgba(24,52,56,.82);
+--sheet-line: rgba(140,220,214,.16);
+--bubble-hi: rgba(255,255,255,.75);
+--shadow: 0 10px 30px rgba(0,0,0,.45);
+}
+}
+
+* { box-sizing: border-box;}
+html { -webkit-text-size-adjust: 100%;}
+body {
+margin: 0;
+font-family: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif;
+color: var(--ink);
+background:
+radial-gradient(1100px 500px at 85% -80px, var(--bg-grad-2), transparent 60%),
+linear-gradient(180deg, var(--bg-grad-1), var(--bg));
+min-height: 100vh;
+touch-action: manipulation;
+-webkit-tap-highlight-color: transparent;
+}
+.wrap { max-width: 600px; margin: 0 auto; padding: 14px 14px calc(28px + env(safe-area-inset-bottom, 0px));}
+
+/* ---------- HUD ---------- */
+.hud {
+display: grid;
+grid-template-columns: 1fr auto 1fr;
+align-items: end;
+gap: 8px;
+margin-top: 2px;
+}
+.hud .label { font-size: 11px; font-weight: 700; letter-spacing:.12em; color: var(--ink-soft);}
+.hud-time { text-align: left;}
+.hud-time .num { font-size: 34px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums;}
+.hud-time .num small { font-size: 15px; font-weight: 700; color: var(--ink-soft); margin-left: 2px;}
+.hud-time.low .num { color: var(--danger); animation: pulse 0.5s ease-in-out infinite alternate;}
+@keyframes pulse { from { transform: scale(1);} to { transform: scale(1.07);}}
+.hud-score { text-align: center;}
+.hud-score .num { font-size: 40px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; display: inline-block;}
+.hud-score .num.bump { animation: bump 0.18s ease-out;}
+@keyframes bump { 0% { transform: scale(1.18);} 100% { transform: scale(1);}}
+.hud-right { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 4px;}
+.mute-btn {
+width: 40px; height: 40px; min-height: 40px;
+border-radius: 50%; border: 2px solid var(--panel-line);
+background: var(--panel); color: var(--ink);
+display: grid; place-items: center; cursor: pointer; padding: 0;
+}
+.mute-btn svg { width: 20px; height: 20px;}
+.mute-btn .icon-off { display: none;}
+.mute-btn.muted .icon-on { display: none;}
+.mute-btn.muted .icon-off { display: block;}
+.best { font-size: 12px; font-weight: 700; color: var(--ink-soft); font-variant-numeric: tabular-nums;}
+
+.timebar {
+height: 10px; border-radius: 99px; margin-top: 10px;
+background: var(--panel-line); overflow: hidden;
+}
+.timebar > div {
+height: 100%; width: 100%; border-radius: 99px;
+background: linear-gradient(90deg, var(--teal), #35c4b5);
+transition: width 0.12s linear;
+}
+.timebar.low > div { background: linear-gradient(90deg, #e5322d, #ff7a3c);}
+
+/* ---------- Combo ---------- */
+.combo-zone {
+height: 74px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+}
+.combo-text {
+font-size: 15px; font-weight: 800; color: var(--ink-soft);
+opacity: 0; transform: scale(.8); transition: opacity 0.15s, transform 0.15s;
+font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.combo-text.show { opacity: 1; transform: scale(1);}
+.combo-text .n { font-size: 30px; color: var(--accent); margin-right: 2px;}
+.combo-text .mult {
+display: inline-block; margin-left: 8px; padding: 1px 9px; border-radius: 99px;
+background: var(--accent); color: #fff; font-size: 14px; vertical-align: 3px;
+}
+.combo-text.hot .n { color: var(--accent-dark);}
+.combo-gauge { width: 180px; height: 6px; border-radius: 99px; background: var(--panel-line); overflow: hidden; opacity: 0; transition: opacity 0.15s;}
+.combo-gauge.show { opacity: 1;}
+.combo-gauge > div { height: 100%; width: 0%; background: var(--accent); border-radius: 99px;}
+.combo-text .n { display: inline-block;}
+.combo-text.bounce .n { animation: cbounce 0.28s cubic-bezier(.2,1.6,.4,1);}
+@keyframes cbounce { 0% { transform: scale(1.7) rotate(-6deg);} 100% { transform: scale(1) rotate(0deg);}}
+.combo-text.hot { text-shadow: 0 0 14px rgba(255,90,60,.45);}
+
+/* FEVER glow while a big combo is running */
+.fever-glow {
+position: fixed; inset: 0; pointer-events: none; z-index: 1;
+background: radial-gradient(120% 90% at 50% 40%, rgba(255,120,50,.28), rgba(255,60,60,.10) 55%, transparent 75%);
+opacity: 0; transition: opacity 0.35s;
+}
+body.fever .fever-glow { opacity: 1;}
+body.fever .sheet { box-shadow: 0 0 0 2px rgba(255,90,60,.5), 0 0 36px rgba(255,90,60,.5), var(--shadow);}
+body.fever .combo-gauge > div { background: linear-gradient(90deg, #ffb52e, var(--accent));}
+
+/* full-screen flash on gold / milestones */
+.screen-flash {
+position: fixed; inset: 0; pointer-events: none; z-index: 40;
+background: #fff; opacity: 0;
+}
+.screen-flash.go { animation: sflash 0.3s ease-out;}
+.screen-flash.gold { background: #ffd75e;}
+@keyframes sflash { 0% { opacity:.38;} 100% { opacity: 0;}}
+
+/* countdown numbers */
+.count-num {
+position: absolute; left: 50%; top: 38%; z-index: 7; pointer-events: none;
+transform: translate(-50%,-50%);
+font-size: 92px; font-weight: 800; color: var(--accent);
+text-shadow: 0 4px 0 rgba(255,255,255,.85), 0 10px 30px rgba(226,62,34,.45);
+}
+.count-num.go { animation: countpop 0.65s cubic-bezier(.2,1.4,.4,1) forwards;}
+@keyframes countpop {
+0% { opacity: 0; transform: translate(-50%,-50%) scale(.4);}
+25% { opacity: 1; transform: translate(-50%,-50%) scale(1.25);}
+45% { transform: translate(-50%,-50%) scale(1);}
+100% { opacity: 0; transform: translate(-50%,-58%) scale(1.05);}
+}
+
+/* star sparkles + confetti */
+.star {
+position: absolute; width: 13px; height: 13px; pointer-events: none;
+background: #ffd94d; transform: translate(-50%,-50%);
+clip-path: polygon(50% 0%, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0% 50%, 38% 38%);
+animation: burst 0.55s ease-out forwards;
+}
+.star.teal { background: #4fd8cf;}
+.confetti {
+position: absolute; width: 8px; height: 12px; border-radius: 2px; pointer-events: none;
+transform: translate(-50%,-50%);
+animation: confall 0.95s cubic-bezier(.2,.7,.4,1) forwards;
+}
+@keyframes confall {
+0% { opacity: 1;}
+100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) rotate(var(--rot, 360deg)); opacity: 0;}
+}
+
+/* ---------- Sheet ---------- */
+.stage { position: relative;}
+.sheet {
+display: grid; gap: 5px;
+background: var(--sheet);
+border: 1.5px solid var(--sheet-line);
+border-radius: 18px;
+padding: 12px;
+box-shadow: var(--shadow);
+touch-action: none;
+user-select: none; -webkit-user-select: none;
+backdrop-filter: blur(2px);
+}
+.bubble {
+position: relative; aspect-ratio: 1; border: 0; padding: 0; cursor: pointer;
+border-radius: 50%;
+background:
+radial-gradient(circle at 32% 28%, var(--bubble-hi) 0 16%, rgba(255,255,255,.35) 30%, rgba(255,255,255,0) 55%),
+radial-gradient(circle at 50% 55%, #fdfefe 0%, #dceef2 58%, #b9d9e0 100%);
+box-shadow:
+inset 0 -4px 7px rgba(70,130,145,.28),
+inset 0 3px 5px rgba(255,255,255,.9),
+0 2px 3px rgba(30,90,100,.18);
+transition: transform 0.05s;
+}
+.bubble:active { transform: scale(.93);}
+.bubble:disabled { opacity: 1; cursor: default;}
+.bubble.gold {
+background:
+radial-gradient(circle at 32% 28%, #fffbe8 0 16%, rgba(255,240,170,.5) 30%, rgba(255,220,90,0) 55%),
+radial-gradient(circle at 50% 55%, #fff3b0 0%, var(--gold-1) 55%, var(--gold-2) 100%);
+box-shadow:
+inset 0 -4px 7px rgba(160,100,0,.35),
+inset 0 3px 5px rgba(255,255,255,.95),
+0 0 12px rgba(255,180,40,.75),
+0 2px 3px rgba(120,80,0,.25);
+animation: goldshine 1s ease-in-out infinite alternate;
+}
+@keyframes goldshine { from { filter: brightness(1);} to { filter: brightness(1.13);}}
+.bubble.popped {
+cursor: default; animation: none; filter: none;
+background: radial-gradient(circle at 50% 50%, rgba(140,170,178,.20) 0 55%, rgba(140,170,178,.05) 78%, transparent 80%);
+box-shadow: inset 0 1px 3px rgba(60,100,110,.25);
+transform: scale(.96) rotate(var(--tilt, 0deg));
+}
+.bubble.popped::after {
+content: ""; position: absolute; inset: 22%;
+border: 1.5px solid rgba(90,130,140,.28); border-radius: 46% 54% 58% 42% / 52% 44% 56% 48%;
+transform: rotate(24deg);
+}
+.bubble.gold.popped {
+background: radial-gradient(circle at 50% 50%, rgba(200,150,40,.22) 0 55%, rgba(200,150,40,.05) 78%, transparent 80%);
+box-shadow: inset 0 1px 3px rgba(140,95,0,.3);
+}
+/* squash-pop: quick bulge, violent burst flat, elastic rebound, settle deflated */
+.bubble.popfx { animation: popfx 0.42s cubic-bezier(.2,.8,.3,1);}
+@keyframes popfx {
+0% { transform: scale(1.38,1.3); filter: brightness(1.3);}
+22% { transform: scale(.42,.34) rotate(-3deg); filter: brightness(1.05);}
+48% { transform: scale(1.14,1.2);}
+68% { transform: scale(.88,.94);}
+84% { transform: scale(1.02,1);}
+100% { transform: scale(.96) rotate(var(--tilt, 0deg));}
+}
+.fx-ring {
+position: absolute; border-radius: 50%; pointer-events: none;
+border: 2.5px solid rgba(14,149,148,.55);
+transform: translate(-50%,-50%) scale(.55);
+animation: ringpop 0.38s ease-out forwards;
+}
+.fx-ring.gold { border-color: rgba(255,170,30,.8); border-width: 3px;}
+@keyframes ringpop { to { transform: translate(-50%,-50%) scale(1.9); opacity: 0;}}
+.fx-flash {
+position: absolute; border-radius: 50%; pointer-events: none;
+background: radial-gradient(circle, rgba(255,255,255,.9) 0%, rgba(255,255,255,0) 65%);
+transform: translate(-50%,-50%) scale(.35);
+animation: flashpop 0.22s ease-out forwards;
+}
+.fx-flash.gold { background: radial-gradient(circle, rgba(255,230,140,.95) 0%, rgba(255,190,50,0) 65%);}
+@keyframes flashpop { to { transform: translate(-50%,-50%) scale(1.7); opacity: 0;}}
+.burst-line {
+position: absolute; width: 11px; height: 2.5px; border-radius: 2px; pointer-events: none;
+background: rgba(14,149,148,.8);
+transform: translate(-50%,-50%) rotate(var(--ang, 0deg));
+animation: burstline 0.32s ease-out forwards;
+}
+.burst-line.gold { background: rgba(255,165,25,.95); width: 15px; height: 3px;}
+@keyframes burstline {
+to { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) rotate(var(--ang, 0deg)) scaleX(.35); opacity: 0;}
+}
+.shard {
+position: absolute; width: 7px; height: 3px; border-radius: 2px;
+background: #9fd4cf; transform: translate(-50%,-50%);
+animation: burst 0.5s ease-out forwards;
+}
+.shard.gold { background: var(--gold-1);}
+.stage.shake { animation: shk 0.28s ease-in-out;}
+@keyframes shk {
+0%,100% { transform: translate(0,0);}
+25% { transform: translate(2px,-1px);}
+55% { transform: translate(-2px,1px);}
+80% { transform: translate(1px,1px);}
+}
+
+/* floating score + particles */
+.fx-layer { position: absolute; inset: 0; pointer-events: none; overflow: visible; z-index: 5;}
+.float-pt {
+position: absolute; transform: translate(-50%, -50%);
+font-weight: 800; font-size: 15px; color: var(--teal);
+text-shadow: 0 1px 0 rgba(255,255,255,.7);
+animation: floatup 0.65s ease-out forwards; white-space: nowrap;
+}
+.float-pt.gold { color: #d98e00; font-size: 24px; text-shadow: 0 1px 0 rgba(255,255,255,.8), 0 0 12px rgba(255,190,50,.8);}
+.float-pt.bonus { color: var(--accent); font-size: 20px;}
+.float-pt.big { font-size: 26px; animation: floatupbig 0.8s ease-out forwards;}
+@keyframes floatupbig {
+0% { opacity: 0; margin-top: 6px; transform: translate(-50%,-50%) scale(.5);}
+18% { opacity: 1; transform: translate(-50%,-50%) scale(1.3);}
+35% { transform: translate(-50%,-50%) scale(1);}
+100% { opacity: 0; margin-top: -52px; transform: translate(-50%,-50%) scale(1.05);}
+}
+@keyframes floatup {
+0% { opacity: 0; margin-top: 4px;}
+15% { opacity: 1;}
+100% { opacity: 0; margin-top: -38px;}
+}
+.particle {
+position: absolute; width: 6px; height: 6px; border-radius: 50%;
+background: #7fc9c4; transform: translate(-50%,-50%);
+animation: burst 0.45s ease-out forwards;
+}
+.particle.gold { background: var(--gold-2);}
+@keyframes burst {
+to { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) rotate(var(--rot, 0deg)) scale(.3); opacity: 0;}
+}
+
+.banner {
+position: absolute; left: 50%; top: 34%; transform: translate(-50%,-50%) scale(.8);
+background: linear-gradient(180deg, #ff704d, var(--accent-dark)); color: #fff; font-weight: 800; font-size: 21px;
+padding: 11px 24px; border-radius: 99px; box-shadow: 0 8px 24px rgba(226,62,34,.45);
+opacity: 0; pointer-events: none; z-index: 6; white-space: nowrap;
+}
+.banner.fever {
+background: linear-gradient(90deg, #ffb52e, #ff5a3c, #ff2e7e);
+font-size: 26px; letter-spacing:.06em;
+box-shadow: 0 0 30px rgba(255,90,60,.75), 0 8px 24px rgba(226,62,34,.45);
+}
+.banner.show { animation: bannerpop 1.4s ease-out forwards;}
+@keyframes bannerpop {
+0% { opacity: 0; transform: translate(-50%,-50%) scale(.7);}
+12% { opacity: 1; transform: translate(-50%,-50%) scale(1.05);}
+22% { transform: translate(-50%,-50%) scale(1);}
+80% { opacity: 1;}
+100% { opacity: 0; transform: translate(-50%,-56%) scale(1);}
+}
+
+/* ---------- Overlays ---------- */
+.overlay {
+position: absolute; inset: 0; z-index: 10;
+display: flex; flex-direction: column; align-items: center; justify-content: center;
+gap: 12px; text-align: center; padding: 22px;
+background: color-mix(in srgb, var(--panel) 88%, transparent);
+border-radius: 18px; backdrop-filter: blur(3px);
+}
+.overlay[hidden] { display: none;}
+.overlay h1 { font-size: 40px; font-weight: 800; margin: 0; letter-spacing:.02em;}
+.overlay h1 .puchi { color: var(--teal);}
+.overlay .tagline { margin: 0; font-size: 15px; font-weight: 700; color: var(--ink-soft); line-height: 1.7;}
+.rules { display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; font-weight: 700; color: var(--ink-soft); margin: 4px 0 2px;}
+.rules b { color: var(--ink);}
+.rules .gold-dot { display: inline-block; width: 13px; height: 13px; border-radius: 50%; vertical-align: -2px; margin-right: 5px;
+background: radial-gradient(circle at 35% 30%, #fff8d0, var(--gold-1) 55%, var(--gold-2)); box-shadow: 0 0 6px rgba(255,180,40,.8);}
+.btn {
+appearance: none; border: 0; cursor: pointer;
+font-family: inherit; font-weight: 800; color: #fff;
+background: linear-gradient(180deg, #ff704d, var(--accent-dark));
+font-size: 19px; padding: 13px 42px; border-radius: 99px; min-height: 52px;
+box-shadow: 0 6px 0 #b92c14, 0 12px 22px rgba(226,62,34,.3);
+transition: transform 0.08s, box-shadow 0.08s;
+}
+.btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #b92c14, 0 6px 12px rgba(226,62,34,.3);}
+.btn.sub {
+background: var(--panel); color: var(--ink); border: 2px solid var(--panel-line);
+box-shadow: 0 4px 0 var(--panel-line); font-size: 15px; padding: 10px 26px; min-height: 46px;
+text-decoration: none; display: inline-flex; align-items: center;
+}
+.btn.sub:active { box-shadow: 0 1px 0 var(--panel-line);}
+.sound-note { font-size: 12px; color: var(--ink-soft); font-weight: 700; margin: 0;}
+
+.result-rank { font-size: 15px; font-weight: 800; color: var(--ink-soft); margin: 0;}
+.result-rank .rank { display: block; font-size: 64px; line-height: 1.05; color: var(--accent);}
+.result-score { font-size: 46px; font-weight: 800; line-height: 1; margin: 0; font-variant-numeric: tabular-nums;}
+.result-score small { font-size: 16px; color: var(--ink-soft);}
+.result-stats { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin: 2px 0 4px;}
+.result-stats .stat {
+background: var(--bg); border: 1.5px solid var(--panel-line); border-radius: 12px;
+padding: 7px 14px; font-size: 12.5px; font-weight: 700; color: var(--ink-soft); line-height: 1.5;
+}
+.result-stats .stat b { display: block; font-size: 19px; color: var(--ink); font-variant-numeric: tabular-nums;}
+.newbest { color: #d98e00; font-weight: 800; font-size: 14px; margin: 0;}
+.result-btns { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center;}
+
+/* ---------- How to ---------- */
+.howto { margin-top: 26px; background: var(--panel); border: 1.5px solid var(--panel-line); border-radius: 16px; padding: 18px 20px; box-shadow: var(--shadow);}
+.howto h2 { font-size: 16px; font-weight: 800; margin: 0 0 10px;}
+.howto ul { margin: 0; padding-left: 1.25em; font-size: 14px; line-height: 1.9; color: var(--ink-soft); font-weight: 500;}
+.howto b { color: var(--ink);}
+.ad-slot { margin-top: 40px; background: var(--panel); border: 1.5px dashed var(--panel-line); border-radius: 16px; min-height: 90px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 10px 12px; text-align: center;}
+.ad-label { font-size: 10px; font-weight: 700; letter-spacing: 0.2em; color: var(--ink-soft);}
+.ad-ph { font-size: 12.5px; font-weight: 500; color: var(--ink-soft);}
+footer { text-align: center; margin-top: 22px; font-size: 12px; color: var(--ink-soft); font-weight: 500;}
+
+@media (max-width: 420px) {
+.overlay h1 { font-size: 33px;}
+.hud-score .num { font-size: 34px;}
+.hud-time .num { font-size: 29px;}
+.result-score { font-size: 40px;}
+}
+@media (prefers-reduced-motion: reduce) {
+.bubble.gold,.hud-time.low .num,.bubble.popfx,.stage.shake,.combo-text.bounce .n,.count-num.go,.screen-flash.go { animation: none;}
+}
+</style>
+</head>
+<body>
+<main class="wrap">
+<!-- HUD -->
+<div class="hud">
+<div class="hud-time" id="hudTime">
+<div class="label">TIME</div>
+<div class="num"><span id="timeNum">30.0</span><small>秒</small></div>
+</div>
+<div class="hud-score">
+<div class="label">SCORE</div>
+<div><span class="num" id="scoreNum">0</span></div>
+</div>
+<div class="hud-right">
+<button class="mute-btn" id="muteBtn" type="button" aria-label="音のオン・オフ">
+<svg class="icon-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.2 6a9 9 0 0 1 0 12"/></svg>
+<svg class="icon-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><line x1="16" y1="9" x2="22" y2="15"/><line x1="22" y1="9" x2="16" y2="15"/></svg>
+</button>
+<div class="best" id="bestLabel">BEST ―</div>
+</div>
+</div>
+<div class="timebar" id="timebar"><div id="timebarFill"></div></div>
+
+<!-- Combo -->
+<div class="combo-zone">
+<div class="combo-text" id="comboText"><span class="n" id="comboNum">0</span>COMBO<span class="mult" id="comboMult">×1</span></div>
+<div class="combo-gauge" id="comboGauge"><div id="comboGaugeFill"></div></div>
+</div>
+
+<!-- Stage -->
+<div class="stage" id="stage">
+<div class="sheet" id="sheet" aria-label="プチプチのシート"></div>
+<div class="fx-layer" id="fxLayer"></div>
+<div class="banner" id="banner"></div>
+<div class="count-num" id="countNum" hidden></div>
+
+<!-- Start overlay -->
+<div class="overlay" id="startOverlay">
+<h1><span class="puchi">プチプチ</span>潰し</h1>
+<p class="tagline">30秒で何個潰せる？<br />なぞるだけでも潰れるよ。</p>
+<div class="rules">
+<div>テンポよく潰すと<b>コンボ</b>でスコア倍率アップ</div>
+<div><span class="gold-dot"></span><b>金のプチ</b>は1個 <b>100点</b>（倍率も乗る）</div>
+<div>シート全潰しで <b>+500点＆残り時間+3秒</b></div>
+</div>
+<button class="btn" id="startBtn" type="button">スタート</button>
+<p class="sound-note">音が出るゲームです。音量にご注意を。</p>
+</div>
+
+<!-- Result overlay -->
+<div class="overlay" id="resultOverlay" hidden>
+<p class="result-rank"><span class="rank" id="rankChar">A</span><span id="rankTitle">プチプチ職人</span></p>
+<p class="result-score"><span id="finalScore">0</span><small> 点</small></p>
+<p class="newbest" id="newBest" hidden>★ 自己ベスト更新！</p>
+<div class="result-stats">
+<div class="stat">潰した数<b id="statPops">0</b></div>
+<div class="stat">最大コンボ<b id="statCombo">0</b></div>
+<div class="stat">金のプチ<b id="statGold">0</b></div>
+</div>
+<div class="result-btns">
+<button class="btn" id="retryBtn" type="button">もう一回</button>
+<a class="btn sub" id="shareBtn" href="#" target="_blank" rel="noopener">Xで自慢する</a>
+</div>
+</div>
+</div>
+
+<!-- How to -->
+<section class="howto">
+<h2>遊び方・スコア</h2>
+<ul>
+<li>プチプチをタップ、または押さえたままなぞると潰れます。1個 <b>10点</b>。</li>
+<li><b>0.9秒以内</b>に潰し続けるとコンボ継続。10コンボで<b>×2</b>、25コンボで<b>×3</b>、50コンボで<b>×5</b>。</li>
+<li>たまに現れる<b>金のプチ</b>は1個 <b>100点</b>。倍率も乗るので、コンボ中に潰すと大きいです。</li>
+<li>シートを全部潰すと新しいシートが出て、<b>+500点＆残り時間+3秒</b>のボーナス。</li>
+<li>シートを潰し進めるほど「プチッ」の音が音階みたいに上がっていき、新しいシートになると低い音からリセットされます。イヤホン推奨。</li>
+</ul>
+</section>
+
+<div class="ad-slot" aria-label="広告">
+<span class="ad-label">広告</span>
+<!-- admax -->
+<script src="https://adm.shinobi.jp/s/3698cabbabac79dccee497b91bf36353"></script>
+<!-- admax -->
+</div>
+
+<footer>プチプチ潰し ― 30秒プチプチタイムアタック</footer>
+</main>
+
+<div class="fever-glow" aria-hidden="true"></div>
+<div class="screen-flash" id="screenFlash" aria-hidden="true"></div>
+
+<script>
+(function () {
+"use strict";
+
+var GAME_TIME = 30;
+var COMBO_WINDOW = 900; // ms
+var GOLD_TARGET = 2;
+
+var sheet = document.getElementById("sheet");
+var fxLayer = document.getElementById("fxLayer");
+var stage = document.getElementById("stage");
+var banner = document.getElementById("banner");
+var timeNum = document.getElementById("timeNum");
+var hudTime = document.getElementById("hudTime");
+var timebar = document.getElementById("timebar");
+var timebarFill = document.getElementById("timebarFill");
+var scoreNum = document.getElementById("scoreNum");
+var comboText = document.getElementById("comboText");
+var comboNum = document.getElementById("comboNum");
+var comboMult = document.getElementById("comboMult");
+var comboGauge = document.getElementById("comboGauge");
+var comboGaugeFill = document.getElementById("comboGaugeFill");
+var bestLabel = document.getElementById("bestLabel");
+var startOverlay = document.getElementById("startOverlay");
+var resultOverlay = document.getElementById("resultOverlay");
+var countNum = document.getElementById("countNum");
+var screenFlash = document.getElementById("screenFlash");
+var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+var state = {
+playing: false, counting: false, fever: false,
+score: 0, combo: 0, maxCombo: 0,
+pops: 0, golds: 0, sheetPops: 0,
+timeLeft: GAME_TIME, endAt: 0,
+lastPopAt: 0, lastTickSec: -1,
+best: 0, muted: false,
+goldTimer: null
+};
+
+/* ================= Audio (Web Audio API, all synthesized) ================= */
+var actx = null, master = null, noiseBuf = null;
+
+function ensureAudio() {
+if (!actx) {
+var AC = window.AudioContext || window.webkitAudioContext;
+if (!AC) return;
+actx = new AC();
+master = actx.createGain();
+master.gain.value = 0.9;
+// a touch of tanh drive fattens every pop before the compressor glues them
+var drive = actx.createWaveShaper();
+var curve = new Float32Array(256);
+for (var ci = 0; ci < 256; ci++) {
+var cx = ci / 128 - 1;
+curve[ci] = Math.tanh(1.6 * cx);
+}
+drive.curve = curve;
+var comp = actx.createDynamicsCompressor();
+comp.threshold.value = -14; comp.knee.value = 16; comp.ratio.value = 10;
+comp.attack.value = 0.002; comp.release.value = 0.12;
+master.connect(drive); drive.connect(comp); comp.connect(actx.destination);
+var len = Math.floor(actx.sampleRate * 0.15);
+noiseBuf = actx.createBuffer(1, len, actx.sampleRate);
+var d = noiseBuf.getChannelData(0);
+for (var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+}
+if (actx.state === "suspended") actx.resume();
+}
+
+function noiseHit(t, fStart, fEnd, dur, vol, q, rate) {
+var src = actx.createBufferSource();
+src.buffer = noiseBuf;
+src.playbackRate.value = rate || 1;
+var bp = actx.createBiquadFilter();
+bp.type = "bandpass"; bp.Q.value = q;
+bp.frequency.setValueAtTime(fStart, t);
+bp.frequency.exponentialRampToValueAtTime(Math.max(40, fEnd), t + dur);
+var g = actx.createGain();
+g.gain.setValueAtTime(vol, t);
+g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+src.connect(bp); bp.connect(g); g.connect(master);
+src.start(t); src.stop(t + dur + 0.02);
+}
+
+function popSound(sheetPops) {
+if (state.muted ||!actx) return;
+var t = actx.currentTime;
+// pentatonic ladder: the pitch climbs as this sheet gets cleared,
+// and buildSheet() resets sheetPops so every new sheet starts low again
+var semis = [0, 2, 4, 7, 9];
+var step = Math.min(Math.max(sheetPops, 1) - 1, 24);
+var ratio = Math.pow(2, (semis[step % 5] + 12 * Math.floor(step / 5)) / 12);
+var r = ratio * (0.96 + Math.random() * 0.08);
+// 1) the crack: a bright snap that sells the burst
+noiseHit(t, 3400 * r, 1100 * r, 0.035, 0.9, 0.9, 1.25);
+// 2) the body: resonant "ポコッ" sweep
+noiseHit(t, 1500 * r, 420 * r, 0.085, 1.0, 1.4, 0.95);
+// 3) air escaping just after the burst
+noiseHit(t + 0.012, 900 * r, 500 * r, 0.06, 0.2, 0.7, 1);
+// 4) low thump you feel more than hear
+var o = actx.createOscillator();
+o.type = "sine";
+o.frequency.setValueAtTime(330 * r, t);
+o.frequency.exponentialRampToValueAtTime(95, t + 0.07);
+var og = actx.createGain();
+og.gain.setValueAtTime(0.62, t);
+og.gain.exponentialRampToValueAtTime(0.001, t + 0.085);
+o.connect(og); og.connect(master);
+o.start(t); o.stop(t + 0.1);
+// 5) sub-bass punch under everything, so phone speakers still thump
+var so = actx.createOscillator();
+so.type = "sine";
+so.frequency.setValueAtTime(150, t);
+so.frequency.exponentialRampToValueAtTime(48, t + 0.09);
+var sg = actx.createGain();
+sg.gain.setValueAtTime(0.55, t);
+sg.gain.exponentialRampToValueAtTime(0.001, t + 0.11);
+so.connect(sg); sg.connect(master);
+so.start(t); so.stop(t + 0.12);
+// 6) FEVER shimmer: a bright octave ping rides on top of the ladder
+if (state.fever) tone(523.25 * r * 2, 0.005, 0.09, "triangle", 0.12);
+}
+
+function tone(freq, start, dur, type, vol) {
+var o = actx.createOscillator();
+o.type = type || "sine";
+o.frequency.value = freq;
+var g = actx.createGain();
+var t = actx.currentTime + start;
+g.gain.setValueAtTime(0.0001, t);
+g.gain.exponentialRampToValueAtTime(vol || 0.25, t + 0.012);
+g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+o.connect(g); g.connect(master);
+o.start(t); o.stop(t + dur + 0.03);
+}
+
+function goldSound() {
+if (state.muted ||!actx) return;
+var t = actx.currentTime;
+// burst first: a bigger, deeper crack than a normal pop
+noiseHit(t, 5200, 900, 0.05, 1.0, 0.8, 1.3); // bright snap
+noiseHit(t, 2100, 300, 0.15, 1.0, 1.2, 0.9); // heavy body
+noiseHit(t + 0.015, 1200, 500, 0.09, 0.25, 0.7, 1); // air rush
+var o = actx.createOscillator();
+o.type = "sine";
+o.frequency.setValueAtTime(520, t);
+o.frequency.exponentialRampToValueAtTime(70, t + 0.13);
+var og = actx.createGain();
+og.gain.setValueAtTime(0.85, t);
+og.gain.exponentialRampToValueAtTime(0.001, t + 0.15);
+o.connect(og); og.connect(master);
+o.start(t); o.stop(t + 0.17);
+// short sparkle tail so it still reads as "gold" after the burst
+tone(2093.0, 0.06, 0.22, "sine", 0.16); // C7
+tone(2637.0, 0.11, 0.26, "sine", 0.14); // E7
+// casino-style rising arpeggio on top of the burst
+var arp = [1318.5, 1567.98, 2093.0, 2637.0, 3135.96];
+for (var ai = 0; ai < arp.length; ai++) tone(arp[ai], 0.05 + ai * 0.045, 0.3, "triangle", 0.13);
+// cymbal wash: highpassed noise shimmer
+var cs = actx.createBufferSource();
+cs.buffer = noiseBuf; cs.loop = true;
+var hp = actx.createBiquadFilter();
+hp.type = "highpass"; hp.frequency.value = 6500;
+var cg = actx.createGain();
+cg.gain.setValueAtTime(0.0001, t);
+cg.gain.exponentialRampToValueAtTime(0.14, t + 0.03);
+cg.gain.exponentialRampToValueAtTime(0.001, t + 0.4);
+cs.connect(hp); hp.connect(cg); cg.connect(master);
+cs.start(t); cs.stop(t + 0.42);
+}
+
+function tickSound() {
+if (state.muted ||!actx) return;
+tone(1150, 0, 0.05, "square", 0.07);
+}
+
+function bonusSound() {
+if (state.muted ||!actx) return;
+// sheet-clear fanfare: quick rising run into a held chord
+var run = [523.25, 659.25, 783.99, 1046.5];
+for (var i = 0; i < run.length; i++) tone(run[i], i * 0.05, 0.16, "triangle", 0.24);
+tone(1046.5, 0.22, 0.4, "triangle", 0.2);
+tone(1318.5, 0.22, 0.4, "triangle", 0.18);
+tone(1567.98, 0.22, 0.42, "sine", 0.16);
+}
+
+function milestoneSound() {
+if (state.muted ||!actx) return;
+// brass-ish stab: sawtooth stack + noise swell under the arpeggio
+tone(659.25, 0, 0.12, "triangle", 0.2);
+tone(987.77, 0.06, 0.16, "triangle", 0.22);
+tone(1318.5, 0.12, 0.24, "sine", 0.2);
+tone(523.25, 0, 0.2, "sawtooth", 0.07);
+tone(659.25, 0, 0.2, "sawtooth", 0.06);
+var t = actx.currentTime;
+noiseHit(t, 800, 3200, 0.18, 0.12, 0.7, 1);
+}
+
+function feverSound() {
+if (state.muted ||!actx) return;
+var t = actx.currentTime;
+// rising whoosh into a power chord
+noiseHit(t, 300, 3800, 0.3, 0.3, 1.1, 1);
+tone(261.63, 0.12, 0.4, "sawtooth", 0.1);
+tone(392.0, 0.12, 0.4, "sawtooth", 0.09);
+tone(523.25, 0.12, 0.42, "triangle", 0.16);
+tone(783.99, 0.18, 0.4, "triangle", 0.14);
+}
+
+function breakSound() {
+if (state.muted ||!actx) return;
+// combo lost: two-note slide down
+var t = actx.currentTime;
+var o = actx.createOscillator();
+o.type = "triangle";
+o.frequency.setValueAtTime(620, t);
+o.frequency.exponentialRampToValueAtTime(240, t + 0.16);
+var g = actx.createGain();
+g.gain.setValueAtTime(0.16, t);
+g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+o.connect(g); g.connect(master);
+o.start(t); o.stop(t + 0.2);
+}
+
+function countSound() {
+if (state.muted ||!actx) return;
+tone(880, 0, 0.09, "square", 0.12);
+}
+
+function goSound() {
+if (state.muted ||!actx) return;
+tone(1318.5, 0, 0.28, "square", 0.14);
+tone(1760, 0.02, 0.3, "triangle", 0.16);
+}
+
+function crinkleSound() {
+if (state.muted ||!actx) return;
+var t = actx.currentTime;
+var src = actx.createBufferSource();
+src.buffer = noiseBuf; src.loop = true;
+var bp = actx.createBiquadFilter();
+bp.type = "bandpass"; bp.Q.value = 0.8;
+bp.frequency.setValueAtTime(700, t);
+bp.frequency.exponentialRampToValueAtTime(2600, t + 0.16);
+var g = actx.createGain();
+g.gain.setValueAtTime(0.0001, t);
+g.gain.exponentialRampToValueAtTime(0.12, t + 0.04);
+g.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
+src.connect(bp); bp.connect(g); g.connect(master);
+src.start(t); src.stop(t + 0.22);
+}
+
+function finishSound() {
+if (state.muted ||!actx) return;
+var notes = [523.25, 659.25, 783.99, 1046.5];
+for (var i = 0; i < notes.length; i++) tone(notes[i], i * 0.09, 0.3, "triangle", 0.24);
+tone(1318.5, 0.38, 0.45, "sine", 0.2);
+// victory tail: sparkle run + final chord
+var tail = [1567.98, 2093.0, 2637.0];
+for (var j = 0; j < tail.length; j++) tone(tail[j], 0.5 + j * 0.07, 0.3, "sine", 0.12);
+tone(1046.5, 0.75, 0.6, "triangle", 0.16);
+tone(1318.5, 0.75, 0.6, "triangle", 0.14);
+}
+
+function startSound() {
+if (state.muted ||!actx) return;
+// rising jingle so pressing start already feels like an event
+var seq = [523.25, 659.25, 783.99];
+for (var i = 0; i < seq.length; i++) tone(seq[i], i * 0.06, 0.16, "triangle", 0.22);
+}
+
+/* ================= Sheet ================= */
+var gridCols = 0;
+function buildSheet() {
+sheet.innerHTML = "";
+state.sheetPops = 0; // pitch ladder resets with every new sheet
+var w = sheet.clientWidth || stage.clientWidth || 360;
+var cols = Math.max(7, Math.min(12, Math.floor(w / 46)));
+// Cap the row count so the whole sheet fits inside the visible screen:
+// the bottom row must never reach the phone's home indicator / gesture bar.
+var cell = (w - 24 - (cols - 1) * 5) / cols; // sheet padding 12px x2, gap 5px
+var top = sheet.getBoundingClientRect().top;
+var availH = window.innerHeight - top - 94; // reserve ~94px at the bottom (old 78px fixed ad bar + 16px margin) so the sheet keeps its previous size even though the ad now sits in the page flow below it
+var fitRows = Math.floor((availH - 24 + 5) / (cell + 5));
+var rows = Math.max(6, Math.min(cols + 2, fitRows));
+gridCols = cols;
+sheet.style.gridTemplateColumns = "repeat(" + cols + ", 1fr)";
+var frag = document.createDocumentFragment();
+for (var i = 0; i < cols * rows; i++) {
+// Before the game starts the sheet is just a backdrop behind the start
+// overlay, so render plain decorative cells; real buttons are built on start.
+var b;
+if (state.playing) {
+b = document.createElement("button");
+b.type = "button";
+b.setAttribute("aria-label", "プチプチ");
+} else {
+b = document.createElement("div");
+b.setAttribute("aria-hidden", "true");
+}
+b.className = "bubble";
+b.style.setProperty("--tilt", (Math.random() * 14 - 7).toFixed(1) + "deg");
+frag.appendChild(b);
+}
+sheet.appendChild(frag);
+ensureGold(true);
+}
+
+function unpoppedCells() {
+return sheet.querySelectorAll(".bubble:not(.popped)");
+}
+
+function ensureGold(instant) {
+if (!state.playing &&!instant) return;
+var alive = sheet.querySelectorAll(".bubble.gold:not(.popped)").length;
+var cells = sheet.querySelectorAll(".bubble:not(.popped):not(.gold)");
+var need = GOLD_TARGET - alive;
+for (var i = 0; i < need && cells.length > 0; i++) {
+var idx = Math.floor(Math.random() * cells.length);
+cells[idx].classList.add("gold");
+cells = sheet.querySelectorAll(".bubble:not(.popped):not(.gold)");
+}
+}
+
+function scheduleGold() {
+if (state.goldTimer) clearTimeout(state.goldTimer);
+state.goldTimer = setTimeout(function () { ensureGold(false);}, 650 + Math.random() * 900);
+}
+
+/* ================= FX ================= */
+function fxPos(el) {
+var sr = stage.getBoundingClientRect();
+var r = el.getBoundingClientRect();
+return { x: r.left - sr.left + r.width / 2, y: r.top - sr.top + r.height / 2, r: r.width / 2};
+}
+
+function floatText(el, text, cls) {
+if (reducedMotion) return;
+var p = fxPos(el);
+var s = document.createElement("span");
+s.className = "float-pt" + (cls? " " + cls: "");
+s.textContent = text;
+s.style.left = p.x + "px";
+s.style.top = (p.y - p.r * 0.4) + "px";
+fxLayer.appendChild(s);
+setTimeout(function () { s.remove();}, 700);
+}
+
+function particles(el, gold) {
+if (reducedMotion) return;
+var p = fxPos(el);
+var n = gold? 14: 8;
+for (var i = 0; i < n; i++) {
+var s = document.createElement("span");
+s.className = "particle" + (gold? " gold": "");
+var ang = (Math.PI * 2 * i) / n + Math.random() * 0.5;
+var dist = p.r * (1.05 + Math.random() * 0.85);
+s.style.setProperty("--dx", (Math.cos(ang) * dist).toFixed(0) + "px");
+s.style.setProperty("--dy", (Math.sin(ang) * dist).toFixed(0) + "px");
+s.style.left = p.x + "px";
+s.style.top = p.y + "px";
+fxLayer.appendChild(s);
+(function (node) { setTimeout(function () { node.remove();}, 480);})(s);
+}
+// little plastic shards that fly off with a spin
+var sn = gold? 6: 3;
+for (var j = 0; j < sn; j++) {
+var sh = document.createElement("span");
+sh.className = "shard" + (gold? " gold": "");
+var sang = Math.random() * Math.PI * 2;
+var sdist = p.r * (1.1 + Math.random() * 0.9);
+sh.style.setProperty("--dx", (Math.cos(sang) * sdist).toFixed(0) + "px");
+sh.style.setProperty("--dy", (Math.sin(sang) * sdist).toFixed(0) + "px");
+sh.style.setProperty("--rot", (Math.random() * 260 - 130).toFixed(0) + "deg");
+sh.style.left = p.x + "px";
+sh.style.top = p.y + "px";
+fxLayer.appendChild(sh);
+(function (node) { setTimeout(function () { node.remove();}, 520);})(sh);
+}
+}
+
+function ringFx(el, gold) {
+if (reducedMotion) return;
+var p = fxPos(el);
+var s = document.createElement("span");
+s.className = "fx-ring" + (gold? " gold": "");
+var size = Math.max(10, p.r * 2);
+s.style.width = size + "px";
+s.style.height = size + "px";
+s.style.left = p.x + "px";
+s.style.top = p.y + "px";
+fxLayer.appendChild(s);
+setTimeout(function () { s.remove();}, 420);
+}
+
+function burstFx(el, gold) {
+if (reducedMotion) return;
+var p = fxPos(el);
+// quick flash at the burst point
+var f = document.createElement("span");
+f.className = "fx-flash" + (gold? " gold": "");
+var fs = Math.max(14, p.r * 2.4);
+f.style.width = fs + "px";
+f.style.height = fs + "px";
+f.style.left = p.x + "px";
+f.style.top = p.y + "px";
+fxLayer.appendChild(f);
+setTimeout(function () { f.remove();}, 240);
+// radiating burst lines, like the film snapping apart
+var n = gold? 10: 7;
+for (var i = 0; i < n; i++) {
+var s = document.createElement("span");
+s.className = "burst-line" + (gold? " gold": "");
+var ang = (Math.PI * 2 * i) / n + Math.random() * 0.4;
+var dist = p.r * (1.15 + Math.random() * 0.75);
+s.style.setProperty("--ang", (ang * 180 / Math.PI).toFixed(0) + "deg");
+s.style.setProperty("--dx", (Math.cos(ang) * dist).toFixed(0) + "px");
+s.style.setProperty("--dy", (Math.sin(ang) * dist).toFixed(0) + "px");
+s.style.left = p.x + "px";
+s.style.top = p.y + "px";
+fxLayer.appendChild(s);
+(function (node) { setTimeout(function () { node.remove();}, 340);})(s);
+}
+}
+
+function ripple(el) {
+if (reducedMotion ||!gridCols ||!el.animate) return;
+var idx = Array.prototype.indexOf.call(sheet.children, el);
+if (idx < 0) return;
+var cx = idx % gridCols, cy = Math.floor(idx / gridCols);
+for (var dy = -2; dy <= 2; dy++) {
+for (var dx = -2; dx <= 2; dx++) {
+if (!dx &&!dy) continue;
+var d = Math.max(Math.abs(dx), Math.abs(dy));
+var nx = cx + dx, ny = cy + dy;
+if (nx < 0 || nx >= gridCols || ny < 0) continue;
+var n = sheet.children[ny * gridCols + nx];
+if (!n || n.classList.contains("popped")) continue;
+var amp = d === 1? 1.14: 1.07;
+n.animate(
+[{ transform: "scale(1)"}, { transform: "scale(" + amp + ")", offset: 0.35}, { transform: "scale(1)"}],
+{ duration: 240, delay: d * 30, easing: "ease-out"}
+);
+}
+}
+}
+
+function shakeStage() {
+if (reducedMotion) return;
+stage.classList.remove("shake");
+void stage.offsetWidth;
+stage.classList.add("shake");
+setTimeout(function () { stage.classList.remove("shake");}, 300);
+}
+
+function showBanner(text, cls) {
+banner.textContent = text;
+banner.className = "banner" + (cls? " " + cls: "");
+void banner.offsetWidth;
+banner.classList.add("show");
+}
+
+function flashScreen(gold) {
+if (reducedMotion) return;
+screenFlash.classList.remove("go", "gold");
+void screenFlash.offsetWidth;
+if (gold) screenFlash.classList.add("gold");
+screenFlash.classList.add("go");
+}
+
+function starburst(el, gold) {
+if (reducedMotion) return;
+var p = fxPos(el);
+var n = gold? 8: 5;
+for (var i = 0; i < n; i++) {
+var s = document.createElement("span");
+s.className = "star" + (!gold && i % 2? " teal": "");
+var ang = (Math.PI * 2 * i) / n + Math.random() * 0.6;
+var dist = p.r * (1.3 + Math.random() * 1.1);
+s.style.setProperty("--dx", (Math.cos(ang) * dist).toFixed(0) + "px");
+s.style.setProperty("--dy", (Math.sin(ang) * dist).toFixed(0) + "px");
+s.style.setProperty("--rot", (Math.random() * 200 - 100).toFixed(0) + "deg");
+s.style.left = p.x + "px";
+s.style.top = p.y + "px";
+fxLayer.appendChild(s);
+(function (node) { setTimeout(function () { node.remove();}, 580);})(s);
+}
+}
+
+var CONFETTI_COLORS = ["#ff5a3c", "#ffb52e", "#0e9594", "#ff2e7e", "#ffd94d", "#4fd8cf"];
+function confettiBurst(cx, cy, n, spread) {
+if (reducedMotion) return;
+var sr = stage.getBoundingClientRect();
+for (var i = 0; i < n; i++) {
+var s = document.createElement("span");
+s.className = "confetti";
+s.style.background = CONFETTI_COLORS[i % CONFETTI_COLORS.length];
+var ang = Math.random() * Math.PI * 2;
+var dist = spread * (0.35 + Math.random() * 0.85);
+s.style.setProperty("--dx", (Math.cos(ang) * dist).toFixed(0) + "px");
+s.style.setProperty("--dy", (Math.sin(ang) * dist * 0.7 + 60).toFixed(0) + "px");
+s.style.setProperty("--rot", (Math.random() * 720 - 360).toFixed(0) + "deg");
+s.style.left = (cx - sr.left) + "px";
+s.style.top = (cy - sr.top) + "px";
+fxLayer.appendChild(s);
+(function (node) { setTimeout(function () { node.remove();}, 980);})(s);
+}
+}
+
+function milestoneBurst() {
+var r = stage.getBoundingClientRect();
+confettiBurst(r.left + r.width / 2, r.top + r.height * 0.35, 26, r.width * 0.45);
+flashScreen(false);
+shakeStage();
+}
+
+/* ================= Game logic ================= */
+function multiplier() {
+if (state.combo >= 50) return 5;
+if (state.combo >= 25) return 3;
+if (state.combo >= 10) return 2;
+return 1;
+}
+
+function popBubble(el) {
+if (!state.playing || state.counting ||!el || el.classList.contains("popped")) return;
+var isGold = el.classList.contains("gold");
+state.sheetPops++;
+el.classList.add("popped");
+el.classList.remove("gold");
+el.classList.add("popfx");
+setTimeout(function () { el.classList.remove("popfx");}, 440);
+ringFx(el, isGold);
+burstFx(el, isGold);
+if (isGold) {
+setTimeout(function () { ringFx(el, true);}, 70);
+starburst(el, true);
+flashScreen(true);
+}
+ripple(el);
+if (isGold) shakeStage();
+
+var prevMult = multiplier();
+var now = performance.now();
+state.combo = (now - state.lastPopAt <= COMBO_WINDOW)? state.combo + 1: 1;
+state.lastPopAt = now;
+if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+var milestone = multiplier() > prevMult;
+// FEVER kicks in at ×3 (25 combo) and stays until the combo breaks
+if (!state.fever && state.combo >= 25) {
+state.fever = true;
+document.body.classList.add("fever");
+feverSound();
+showBanner("FEVER TIME!!", "fever");
+flashScreen(false);
+}
+if (milestone) {
+milestoneSound();
+showBanner("倍率アップ！ ×" + multiplier());
+milestoneBurst();
+}
+if (state.combo > 0 && state.combo % 10 === 0) {
+comboText.classList.remove("bounce");
+void comboText.offsetWidth;
+comboText.classList.add("bounce");
+if (!isGold) starburst(el, false);
+}
+
+var pts = (isGold? 100: 10) * multiplier();
+state.score += pts;
+state.pops++;
+if (isGold) {
+state.golds++;
+goldSound();
+particles(el, true);
+floatText(el, "+" + pts, "gold big");
+scheduleGold();
+} else {
+popSound(state.sheetPops);
+particles(el, false);
+if (multiplier() > 1 || state.combo % 10 === 0) floatText(el, "+" + pts, state.combo % 10 === 0? "big": "");
+}
+if (navigator.vibrate) navigator.vibrate(isGold? [20, 40, 20]: (milestone? [14, 30, 14]: 9));
+updateHUD(true);
+
+if (unpoppedCells().length === 0) sheetCleared();
+}
+
+function sheetCleared() {
+state.score += 500;
+state.timeLeft = Math.min(state.timeLeft + 3, 99);
+state.endAt += 3000;
+bonusSound();
+crinkleSound();
+shakeStage();
+flashScreen(false);
+var r = stage.getBoundingClientRect();
+confettiBurst(r.left + r.width / 2, r.top + r.height / 2, 40, r.width * 0.5);
+showBanner("シート全潰し！ +500点＆+3秒");
+buildSheet();
+updateHUD(true);
+}
+
+function updateHUD(bump) {
+scoreNum.textContent = state.score.toLocaleString("ja-JP");
+if (bump) {
+scoreNum.classList.remove("bump");
+void scoreNum.offsetWidth;
+scoreNum.classList.add("bump");
+}
+if (state.combo >= 2) {
+comboText.classList.add("show");
+comboGauge.classList.add("show");
+comboNum.textContent = state.combo;
+comboMult.textContent = "×" + multiplier();
+comboText.classList.toggle("hot", state.combo >= 25);
+} else {
+comboText.classList.remove("show");
+comboGauge.classList.remove("show");
+}
+}
+
+function updateTimerUI() {
+var t = Math.max(0, state.timeLeft);
+timeNum.textContent = t.toFixed(1);
+timebarFill.style.width = (t / GAME_TIME * 100) + "%";
+var low = t <= 5.05 && state.playing;
+hudTime.classList.toggle("low", low);
+timebar.classList.toggle("low", low);
+// combo gauge
+if (state.playing && state.combo >= 2) {
+var remain = 1 - (performance.now() - state.lastPopAt) / COMBO_WINDOW;
+comboGaugeFill.style.width = Math.max(0, remain * 100) + "%";
+}
+}
+
+var rafId = null;
+function loop() {
+if (!state.playing) return;
+var now = performance.now();
+state.timeLeft = (state.endAt - now) / 1000;
+if (state.combo > 0 && now - state.lastPopAt > COMBO_WINDOW) {
+if (state.combo >= 10) breakSound();
+state.combo = 0;
+if (state.fever) {
+state.fever = false;
+document.body.classList.remove("fever");
+}
+updateHUD(false);
+}
+var sec = Math.ceil(state.timeLeft);
+if (state.timeLeft <= 5.05 && sec!== state.lastTickSec && sec >= 1) {
+state.lastTickSec = sec;
+tickSound();
+}
+updateTimerUI();
+if (state.timeLeft <= 0) { finishGame(); return;}
+rafId = requestAnimationFrame(loop);
+}
+
+function showCount(text) {
+countNum.textContent = text;
+countNum.hidden = false;
+countNum.classList.remove("go");
+void countNum.offsetWidth;
+countNum.classList.add("go");
+}
+
+function startGame() {
+ensureAudio();
+startSound();
+state.score = 0; state.combo = 0; state.maxCombo = 0;
+state.pops = 0; state.golds = 0; state.lastPopAt = 0; state.lastTickSec = -1;
+state.timeLeft = GAME_TIME;
+state.fever = false;
+document.body.classList.remove("fever");
+state.playing = true;
+state.counting = true; // sheet is visible but locked until GO
+startOverlay.hidden = true;
+resultOverlay.hidden = true;
+fxLayer.innerHTML = "";
+buildSheet();
+updateHUD(false);
+updateTimerUI();
+if (rafId) cancelAnimationFrame(rafId);
+// 3・2・1・GO! — the timer only starts on GO
+var steps = ["3", "2", "1", "GO!"];
+steps.forEach(function (s, i) {
+setTimeout(function () {
+if (!state.playing) return;
+showCount(s);
+if (s === "GO!") {
+goSound();
+state.counting = false;
+state.endAt = performance.now() + GAME_TIME * 1000;
+rafId = requestAnimationFrame(loop);
+setTimeout(function () { countNum.hidden = true;}, 680);
+} else {
+countSound();
+}
+}, 350 + i * 620);
+});
+}
+
+function rankFor(score) {
+if (score >= 7000) return ["S", "プチプチの神"];
+if (score >= 4500) return ["A", "プチプチ職人"];
+if (score >= 2800) return ["B", "潰しの達人"];
+if (score >= 1500) return ["C", "プチプチ愛好家"];
+return ["D", "プチプチ見習い"];
+}
+
+function finishGame() {
+state.playing = false;
+state.fever = false;
+document.body.classList.remove("fever");
+var bs = sheet.querySelectorAll(".bubble");
+for (var i = 0; i < bs.length; i++) bs[i].disabled = true;
+state.timeLeft = 0;
+updateTimerUI();
+finishSound();
+// celebration: confetti volleys over the result
+var rr = stage.getBoundingClientRect();
+confettiBurst(rr.left + rr.width * 0.3, rr.top + rr.height * 0.3, 30, rr.width * 0.4);
+setTimeout(function () { confettiBurst(rr.left + rr.width * 0.7, rr.top + rr.height * 0.25, 30, rr.width * 0.4);}, 180);
+setTimeout(function () { confettiBurst(rr.left + rr.width * 0.5, rr.top + rr.height * 0.4, 36, rr.width * 0.5);}, 380);
+if (navigator.vibrate) navigator.vibrate([30, 60, 30]);
+var isBest = state.score > state.best;
+if (isBest) {
+state.best = state.score;
+bestLabel.textContent = "BEST " + state.best.toLocaleString("ja-JP");
+}
+var r = rankFor(state.score);
+document.getElementById("rankChar").textContent = r[0];
+document.getElementById("rankTitle").textContent = r[1];
+// score count-up roll
+var finalEl = document.getElementById("finalScore");
+var target = state.score;
+if (reducedMotion || target <= 0) {
+finalEl.textContent = target.toLocaleString("ja-JP");
+} else {
+var t0 = performance.now();
+var roll = function (tn) {
+var k = Math.min(1, (tn - t0) / 900);
+var eased = 1 - Math.pow(1 - k, 3);
+finalEl.textContent = Math.round(target * eased).toLocaleString("ja-JP");
+if (k < 1) requestAnimationFrame(roll);
+};
+requestAnimationFrame(roll);
+}
+document.getElementById("newBest").hidden =!isBest;
+document.getElementById("statPops").textContent = state.pops;
+document.getElementById("statCombo").textContent = state.maxCombo;
+document.getElementById("statGold").textContent = state.golds;
+var text = "30秒で " + state.score.toLocaleString("ja-JP") + "点！ " +
+state.pops + "個潰して最大" + state.maxCombo + "コンボ、金のプチ" + state.golds + "個。ランク" + r[0] + "「" + r[1] + "」 #プチプチ潰し";
+document.getElementById("shareBtn").href =
+"https://twitter.com/intent/tweet?text=" + encodeURIComponent(text);
+resultOverlay.hidden = false;
+}
+
+/* ================= Input: tap & drag popping ================= */
+var dragging = false;
+
+function bubbleAt(x, y) {
+var el = document.elementFromPoint(x, y);
+if (!el) return null;
+return el.classList && el.classList.contains("bubble")? el: null;
+}
+
+sheet.addEventListener("pointerdown", function (e) {
+ensureAudio();
+dragging = true;
+popBubble(bubbleAt(e.clientX, e.clientY));
+e.preventDefault();
+});
+sheet.addEventListener("pointermove", function (e) {
+if (!dragging) return;
+// coalesced events keep fast swipes from skipping bubbles between frames
+var evts = e.getCoalescedEvents? e.getCoalescedEvents(): [e];
+for (var i = 0; i < evts.length; i++) popBubble(bubbleAt(evts[i].clientX, evts[i].clientY));
+});
+window.addEventListener("pointerup", function () { dragging = false;});
+window.addEventListener("pointercancel", function () { dragging = false;});
+// keyboard play: Enter/Space on a focused bubble fires click
+sheet.addEventListener("click", function (e) {
+if (e.target && e.target.classList && e.target.classList.contains("bubble")) {
+ensureAudio();
+popBubble(e.target);
+}
+});
+sheet.addEventListener("contextmenu", function (e) { e.preventDefault();});
+
+document.getElementById("startBtn").addEventListener("click", startGame);
+document.getElementById("retryBtn").addEventListener("click", startGame);
+
+var muteBtn = document.getElementById("muteBtn");
+muteBtn.addEventListener("click", function () {
+state.muted =!state.muted;
+muteBtn.classList.toggle("muted", state.muted);
+if (!state.muted) { ensureAudio(); popSound(1);}
+});
+
+// Keep the sheet inside the screen if the viewport changes (rotation etc.)
+var resizeTimer = null;
+window.addEventListener("resize", function () {
+if (state.playing) return;
+if (resizeTimer) clearTimeout(resizeTimer);
+resizeTimer = setTimeout(buildSheet, 150);
+});
+
+// First sheet behind the start overlay
+buildSheet();
+updateTimerUI();
+})();
+</script>
+</body>
+</html>
